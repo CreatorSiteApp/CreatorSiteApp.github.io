@@ -370,7 +370,7 @@ function cp(m){const t=brief().txt;(navigator.clipboard?navigator.clipboard.writ
 function send(){const t=brief().txt;cp();toast('Copied — opening Telegram');open('https://t.me/'+ORDER_ACCOUNT+'?text='+encodeURIComponent(t))}
 /* geo */
 const G={RU:['Мы заметили, что вы из России. Переключить язык на Русский и валюту на Рубли (₽)?','Переключить (RU / ₽)','Оставить EN / $','ru','RUB'],
-UA:['Перемкнути сайт на українську мову й ціни в гривнях?','Українська та ₴','Залишити як є','ua','UAH'],
+UA:['Перейти на українську мову та ціни в гривнях (₴)?','Українська + гривні','Залишити як є','ua','UAH'],
 PL:['Przełączyć język na Polski i walutę na PLN (zł)?','Przełącz (PL / zł)','Zostań EN / $','pl','PLN'],
 DE:['Auf Deutsch und Euro (€) umstellen?','Umstellen (DE / €)','EN / $ behalten','de','EUR'],
 ES:['¿Cambiar a Español y moneda local?','Cambiar (ES / €)','Mantener EN / $','es','EUR'],
@@ -388,26 +388,14 @@ if(/Almaty|Astana|Qostanay/.test(z)||/^kk/.test(l))return'KZ';
 if(/Istanbul/.test(z)||/^tr/.test(l))return'TR';return null}
 function geo(k){
 const g=G[k];if(!g)return;
-const [message,accept,decline]=k==='UA'&&cur[0]==='UAH'
-  ? ['Бажаєте переглядати сайт українською?','Перейти на українську','Залишити поточну мову']
-  : g;
-$('gt').textContent=message;$('gy').textContent=accept;$('gn').textContent=decline;
+$('gt').textContent=g[0];$('gy').textContent=g[1];$('gn').textContent=g[2];
 $('gy').onclick=()=>{lg=g[3];cur=CU.find(c=>c[0]==g[4]);$('geo').classList.remove('on');render()};$('gn').onclick=()=>$('geo').classList.remove('on');$('geo').classList.add('on')}
 function geoSheet(){sheet('Region',[wrap([['US',null],['RU','RU'],['UA','UA'],['EU','DE'],['PL','PL'],['KZ','KZ'],['TR','TR'],['FR','FR'],['ES','ES']].map(a=>btn(a[0],()=>{regionOverridden=true;close();a[1]?geo(a[1]):$('geo').classList.remove('on')})))])}
 let regionOverridden=false;
 const detectedRegion=reg(navigator.languages?.[0]||navigator.language,Intl.DateTimeFormat().resolvedOptions().timeZone);
 function applyDetectedRegion(region){
-  if(regionOverridden||!region)return;
-  if(region==='UA'){
-    if(cur[0]!=='UAH'){
-      cur=CU.find(c=>c[0]==='UAH');
-      render();
-    }
-    if(lg==='ua')return;
-  }
-  geo(region);
+  if(!regionOverridden&&region)geo(region);
 }
-if(detectedRegion==='UA')cur=CU.find(c=>c[0]==='UAH');
 if(detectedRegion)setTimeout(()=>applyDetectedRegion(detectedRegion),1400);
 else fetch('https://ipapi.co/json/').then(r=>r.json()).then(j=>{
   const region={RU:'RU',UA:'UA',PL:'PL',DE:'DE',AT:'DE',ES:'ES',FR:'FR',KZ:'KZ',TR:'TR'}[j.country_code];
